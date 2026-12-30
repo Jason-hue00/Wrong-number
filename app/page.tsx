@@ -68,19 +68,18 @@ export default function HomePage() {
 
   useEffect(() => {
     if (!hydrated) return;
-    localStorage.setItem(
-      "wn02-state",
-      body: JSON.stringify({
-  messages: apiMessages,
-  storyState: {
-    day,
-    stage,
+      localStorage.setItem(
+  "wn02-state",
+  JSON.stringify({
+    messages,
     trust,
     spark,
-    sentCount: nextSentCount,
+    day,
+    stage,
+    sentCount,
     playerName
-  }
-})
+  })
+);
   }, [hydrated, messages, trust, spark, day, stage, sentCount, playerName]);
 
   const progress = Math.min(
