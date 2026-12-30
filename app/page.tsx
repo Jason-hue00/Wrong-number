@@ -70,8 +70,17 @@ export default function HomePage() {
     if (!hydrated) return;
     localStorage.setItem(
       "wn02-state",
-      JSON.stringify({ messages, trust, spark, day, stage, sentCount, playerName })
-    );
+      body: JSON.stringify({
+  messages: apiMessages,
+  storyState: {
+    day,
+    stage,
+    trust,
+    spark,
+    sentCount: nextSentCount,
+    playerName
+  }
+})
   }, [hydrated, messages, trust, spark, day, stage, sentCount, playerName]);
 
   const progress = Math.min(
