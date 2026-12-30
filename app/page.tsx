@@ -144,13 +144,27 @@ export default function HomePage() {
   messages: apiMessages,
   storyState: {
     day,
-    stage,
-    trust,
-    spark,
+    stage: Math.min(
+      4,
+      nextSentCount >= 18 ? 4 :
+      nextSentCount >= 13 ? 3 :
+      nextSentCount >= 8 ? 2 :
+      nextSentCount >= 4 ? 1 : stage
+    ),
+    trust: Math.min(
+      100,
+      trust +
+      (value.length > 35 ? 3 : 1) +
+      (/remember|you said|rehearsal|radio/i.test(value) ? 3 : 0)
+    ),
+    spark: Math.min(
+      100,
+      spark + (/funny|haha|lol|joke|playful/i.test(value) ? 3 : 0)
+    ),
     sentCount: nextSentCount,
     playerName
   }
-}); 
+})
 
       const data = await response.json();
 
