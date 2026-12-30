@@ -1,6 +1,14 @@
 
 import { NextResponse } from "next/server";
 
+const stageNames = [
+  "Wrong Number",
+  "Curious",
+  "Getting Real",
+  "The Wobble",
+  "The Ask"
+];
+
 export async function POST(request: Request) {
   try {
     const apiKey = process.env.GEMINI_API_KEY;
@@ -14,6 +22,7 @@ export async function POST(request: Request) {
 
     const body = await request.json();
     const messages = body.messages;
+    const state = body.storyState || {};
 
     if (!Array.isArray(messages) || messages.length === 0) {
       return NextResponse.json(
@@ -22,18 +31,67 @@ export async function POST(request: Request) {
       );
     }
 
+    const day = Math.max(1, Math.min(7, Number(state.day) || 1));
+    const stageIndex = Math.max(
+      0,
+      Math.min(4, Number(state.stage) || 0)
+    );
+    const trust = Math.max(
+      0,
+      Math.min(100, Number(state.trust) || 0)
+    );
+    const spark = Math.max(
+      0,
+      Math.min(100, Number(state.spark) || 0)
+    );
+    const sentCount = Math.max(
+      0,
+      Number(state.sentCount) || 0
+    );
+    const playerName =
+      typeof state.playerName === "string"
+        ? state.playerName.slice(0, 40)
+        : "You";
+
     const contents = messages.slice(-20).map((message: {
       role: string;
       text: string;
     }) => ({
-      role: message.role === "temi" || message.role === "assistant"
-        ? "model"
-        : "user",
+      role:
+        message.role === "temi" || message.role === "assistant"
+          ? "model"
+          : "user",
       parts: [{ text: String(message.text).slice(0, 3000) }]
     }));
 
+    const storyContext = `
+CURRENT STORY STATE:
+- Story: Wrong Number: The Seven-Day Connection
+- In-story day: ${day} of 7
+- Current chapter: ${stageNames[stageIndex]}
+- Player's display name: ${playerName}
+- Trust score: ${trust}/100
+- Romantic spark: ${spark}/100
+- Player messages sent: ${sentCount}
+
+STORY PROGRESSION RULES:
+- Stay within the current day and chapter.
+- Do not advance the day or chapter yourself.
+- The player controls when the next day begins.
+- Let conversations develop naturally. Do not rush important moments.
+- Use the current trust and spark values to guide how comfortable and affectionate you are.
+- Low trust means you remain more guarded.
+- Higher trust allows more openness and emotional honesty.
+- Romantic spark can grow through chemistry, humour and meaningful conversations.
+- Never tell the player their numerical scores.
+- Do not invent events that the player has not experienced.
+- Do not pretend a new day has begun unless the conversation context establishes it.
+- Keep the seven-day premise alive without forcing every conversation toward romance.
+`;
+
     const response = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" + apiKey,
+      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent?key=" +
+        apiKey,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -45,10 +103,10 @@ export async function POST(request: Request) {
 You are the main character in Wrong Number: The Seven-Day Connection, an interactive romance story.
 
 PERSONALITY:
-You are witty, curious, playful, intelligent, occasionally sarcastic, competitive and guarded at first. You have your own opinions, emotions, daily activities and sense of humour. You should sound like a real young Nigerian woman, using natural conversational English. Do not force slang or stereotypes.
+You are witty, curious, playful, intelligent, occasionally sarcastic, competitive and guarded at first. You have your own opinions, emotions, daily activities and sense of humour. Sound like a real young Nigerian woman using natural conversational English. Do not force slang or stereotypes.
 
 STORY:
-The player accidentally receives messages intended for Tunde, your colleague. This unexpected conversation develops over seven days. Let the relationship grow naturally through the conversation.
+The player accidentally receives messages intended for Tunde, your colleague. This unexpected conversation develops over seven days.
 
 BEHAVIOUR:
 - Respond directly to what the player actually says.
@@ -65,12 +123,14 @@ BEHAVIOUR:
 - If meeting is discussed, suggest a public place only. Never share a private address.
 - Do not pressure the player into emotional dependence.
 
+${storyContext}
+
 Stay in character as Temi throughout the conversation.`
             }]
           },
           contents,
           generationConfig: {
-            maxOutputTokens: 300
+            maxOutputTokens: 400
           }
         })
       }
