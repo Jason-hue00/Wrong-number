@@ -141,8 +141,17 @@ export default function HomePage() {
       const response = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ messages: apiMessages })
-      });
+       body: JSON.stringify({
+  messages: apiMessages,
+  storyState: {
+    day,
+    stage,
+    trust,
+    spark,
+    sentCount: nextSentCount,
+    playerName
+  }
+}); 
 
       const data = await response.json();
 
