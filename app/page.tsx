@@ -162,9 +162,10 @@ export default function HomePage() {
       spark + (/funny|haha|lol|joke|playful/i.test(value) ? 3 : 0)
     ),
     sentCount: nextSentCount,
-    playerName
+        playerName
   }
 })
+      });
 
       const data = await response.json();
 
